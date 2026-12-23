@@ -1,0 +1,29 @@
+{
+  "python": "3.12.14 | packaged by Anaconda, Inc. | (main, Aug 27 2026, 14:37:13) [MSC v.1942 64 bit (AMD64)]",
+  "torch": "2.7.1+cu128",
+  "torchvision": "0.22.1+cu128",
+  "numpy": "2.5.2",
+  "pillow": "12.3.0",
+  "platform": "Windows-11-10.0.26300-SP0",
+  "device": "NVIDIA GeForce RTX 4060 Laptop GPU",
+  "cuda": "12.8",
+  "cudnn": 90701,
+  "settings": {
+    "weak": [
+      1,
+      0
+    ],
+    "nst": [
+      5,
+      0
+    ],
+    "strong": [
+      25,
+      0
+    ],
+    "edge": [
+      5,
+      2
+    ]
+  }
+}

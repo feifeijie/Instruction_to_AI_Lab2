@@ -1,0 +1,7 @@
+# Tested with Python 3.12.14. For CUDA install torch and torchvision first (see README).
+torch==2.7.1
+torchvision==0.22.1
+numpy==2.5.2
+scipy==1.18.1
+pillow==12.3.0
+matplotlib==3.11.2

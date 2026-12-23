@@ -1,0 +1,17 @@
+features [{'scene': 'city', 'vgg_parameters': 12944960, 'module_index': 1, 'C': 64, 'H': 480, 'W': 640, 'feature_relative_sq': 0.9644921724983759, 'gram_relative_sq': 0.0, 'gram_max_abs': 0.0}, {'scene': 'city', 'vgg_parameters': 12944960, 'module_index': 6, 'C': 128, 'H': 240, 'W': 320, 'feature_relative_sq': 1.523089668354883, 'gram_relative_sq': 0.0, 'gram_max_abs': 0.0}, {'scene': 'city', 'vgg_parameters': 12944960, 'module_index': 11, 'C': 256, 'H': 120, 'W': 160, 'feature_relative_sq': 1.6370272332309281, 'gram_relative_sq': 0.0, 'gram_max_abs': 0.0}, {'scene': 'city', 'vgg_parameters': 12944960, 'module_index': 20, 'C': 512, 'H': 60, 'W': 80, 'feature_relative_sq': 1.7745926018399183, 'gram_relative_sq': 4.930733272147699e-32, 'gram_max_abs': 2.842170943040401e-14}, {'scene': 'city', 'vgg_parameters': 12944960, 'module_index': 22, 'C': 512, 'H': 60, 'W': 80, 'feature_relative_sq': 1.804200351306513, 'gram_relative_sq': 5.155712491211908e-32, 'gram_max_abs': 2.842170943040401e-14}, {'scene': 'city', 'vgg_parameters': 12944960, 'module_index': 29, 'C': 512, 'H': 30, 'W': 40, 'feature_relative_sq': 1.7634771027674934, 'gram_relative_sq': 3.3574925182495225e-32, 'gram_max_abs': 1.4210854715202004e-14}]
+city (0, 0, 0) 8.65754 0.0
+city (0, 0, 1) 8.61237 0.43626
+city (0, 1, 0) 8.08028 4.23519
+city (0, 1, 1) 8.01936 4.25156
+city (1, 0, 0) 8.65088 0.20337
+city (1, 0, 1) 8.60047 0.99673
+city (1, 1, 0) 8.08107 4.31796
+city (1, 1, 1) 8.01789 4.33154
+alt (0, 0, 0) 5.94663 0.0
+alt (0, 0, 1) 6.14723 0.60301
+alt (0, 1, 0) 5.99074 4.81814
+alt (0, 1, 1) 7.75274 6.09632
+alt (1, 0, 0) 5.89242 0.84521
+alt (1, 0, 1) 10.56422 8.09887
+alt (1, 1, 0) 5.92941 4.78006
+alt (1, 1, 1) 7.8243 6.16124

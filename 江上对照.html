@@ -1,0 +1,750 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>江上对照 · 黄浦江的两种画法</title>
+<meta name="description" content="在四个实景中交互比较 CycleGAN 与神经风格迁移，查看主体细节、风格距离与天空纹理。">
+<style>*{box-sizing:border-box}
+:root{color-scheme:dark;--bg:#0f1318;--top:#13181e;--panel:#191f26;--lift:#212832;--edge:#303842;--fine:#2b333d;--text:#eef1f4;--muted:#a7b0bd;--dim:#929dac;--gold:#efc488;--gold-bg:#37302a;--blue:#90c5ed;--hover:#29333f;--radius:15px;--shadow:0 6px 22px #070a0e20;--row:clamp(350px,29vw,410px)}
+:root.light{color-scheme:light;--bg:#f3f3f0;--top:#fffefa;--panel:#fff;--lift:#f6f6f4;--edge:#d7d9dc;--fine:#e6e6e5;--text:#1c2731;--muted:#505e6b;--dim:#657280;--gold:#905312;--gold-bg:#fcf2e2;--blue:#1e668f;--hover:#eceff1;--shadow:0 6px 18px #25221c08}
+[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--text);font:14px/1.65 "Segoe UI","PingFang SC","Microsoft YaHei UI","Microsoft YaHei",sans-serif;-webkit-font-smoothing:antialiased}
+body:has(dialog[open]),body:has(.full){overflow:hidden}
+h1,h2,h3,p{margin:0}h1{font-size:clamp(26px,2vw,34px);letter-spacing:.055em;font-weight:650;line-height:1.45}
+h2{font-size:17px;letter-spacing:.02em;line-height:1.5}h3{font-size:14px;font-weight:550}
+a{color:inherit;text-decoration:none}button,select{font:inherit;color:inherit;cursor:pointer;border:0;background:none;padding:0;-webkit-tap-highlight-color:transparent}
+button,a{touch-action:manipulation;transition:color .16s,background-color .16s,border-color .16s}
+button:disabled{cursor:default;opacity:.35}button:focus-visible,a:focus-visible,.select:focus-within{outline:2px solid var(--gold);outline-offset:2px}
+button:active:not(:disabled){filter:brightness(.93)}
+svg{display:block;flex:none}
+.ico{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.75;stroke-linecap:round;stroke-linejoin:round}
+.wrap{width:min(92%,1480px,max(1140px,calc(114vh + 246px)));margin:auto}
+header{background:var(--top);border-bottom:1px solid var(--fine)}
+.mast,.brand,#pages,#pages a,.utilities,.intro,.head,.head h2,.quiet,.icon,.tools,.modes,.toolright,.modes button,.select,.subhead,.more,.insight h3,.caption,.arrows,.plotlinks,.plotlinks a,.readme,.art,footer,.tag{display:flex;align-items:center}
+.mast{height:70px;justify-content:space-between;position:relative}
+.brand{gap:12px;font-size:21px;letter-spacing:.09em;font-weight:700;line-height:1}
+.brand svg{color:var(--gold);width:38px}
+#pages{position:absolute;left:50%;transform:translateX(-50%);align-self:stretch;gap:36px}
+#pages a{height:100%;gap:9px;color:var(--muted);white-space:nowrap;position:relative;font-weight:500;font-size:15px;padding:0 4px}
+#pages a[aria-current],#pages a:hover,.quiet:hover,.more:hover,.readme:hover{color:var(--gold)}
+#pages a[aria-current]::after{content:"";position:absolute;left:2px;right:2px;bottom:-1px;height:3px;border-radius:2px;background:var(--gold)}
+.icon,.quiet{justify-content:center;border-radius:7px}
+.icon{width:34px;height:34px;color:var(--muted);flex-shrink:0}
+.icon:hover:not(:disabled),#zoom:hover{background:var(--hover);color:var(--text)}
+.icon[aria-pressed=true]{color:var(--gold);background:var(--gold-bg)}
+.quiet{gap:6px;color:var(--muted);font-size:13px;min-height:30px}
+.quiet svg{width:16px;height:16px}
+.utilities{gap:15px}.utilities svg{width:20px;height:20px}#keys{gap:8px}
+.rule{background:var(--edge);width:1px;height:18px}
+.intro{justify-content:space-between;gap:20px;padding:28px 0 24px}
+.intro p{margin-top:5px;color:var(--muted);letter-spacing:.025em}
+#scenes{display:flex;gap:12px}
+.scene{position:relative;isolation:isolate;width:clamp(110px,9.5vw,144px);aspect-ratio:1.86;overflow:hidden;background:#1c2229;border-radius:10px;box-shadow:inset 0 0 0 1px #ffffff16;color:white}
+.scene img,.scene:before{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;z-index:-2;transition:transform .22s}
+.scene:before{content:"";background:linear-gradient(0deg,#07101beb 0%,#12172072 46%,#0f141912 97%);z-index:-1}
+.scene:hover img{transform:scale(1.06)}
+.scene span{position:absolute;bottom:7px;left:12px;font-size:13px;font-weight:550;text-shadow:0 1px 3px #000a}
+.scene[aria-pressed=true]{outline:2px solid #f2c380;outline-offset:2px}
+.scene svg{position:absolute;top:7px;right:7px;height:17px;width:17px;stroke-width:3;padding:2.5px;background:#f2c380;color:#1b232c;border-radius:50%;display:none}
+.scene[aria-pressed=true] svg{display:block}
+.desk{display:grid;grid-template-columns:minmax(0,1fr) var(--row);gap:24px;align-items:start}
+.panel,dialog{border:1px solid var(--fine);border-radius:var(--radius);background:var(--panel);box-shadow:var(--shadow)}
+.canvascol,aside,.plate,.overview>*{min-width:0}
+#viewer{overflow:hidden}
+#stage{position:relative;display:grid;place-items:center;width:100%;aspect-ratio:4/3;background:#0b1016;overflow:hidden}
+#box{position:relative;overflow:hidden;isolation:isolate;width:100%;--p:50%;--aspect:1.3333333333;aspect-ratio:var(--aspect);touch-action:pan-y;cursor:ew-resize;user-select:none;-webkit-user-select:none}
+#box.zoomed{cursor:grab;touch-action:none}#box.drag{cursor:grabbing}#box.dividing{cursor:ew-resize}
+.pane,.layer,.layer img{position:absolute;inset:0;width:100%;height:100%;overflow:hidden;pointer-events:none}
+.layer{transform-origin:0 0;transform:translate(var(--x,0%),var(--y,0%)) scale(var(--z,1))}
+#paneA{clip-path:inset(0 calc(100% - var(--p)) 0 0)}
+.tag{position:absolute;top:16px;color:white;padding:6px 11px 6px 7px;gap:8px;background:#10161fe0;border:1px solid #ffffff27;backdrop-filter:blur(9px);border-radius:8px;font-size:13px;pointer-events:none;max-width:46%;box-shadow:0 1px 6px #10121814}
+.tag span{overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+.ta{left:16px}.tb{right:16px}
+.a{color:var(--gold)}.b{color:var(--blue)}
+.tag b,.select b{height:23px;width:23px;display:grid;place-items:center;font:700 13px/1 "Segoe UI",sans-serif;border-radius:5px;flex-shrink:0}
+b.a{color:#372611;background:#f1c689}b.b{color:#132a42;background:#a1d1f3}
+#bar{position:absolute;left:var(--p);top:0;bottom:0;width:2px;transform:translateX(-50%);background:#fff;box-shadow:0 0 5px #13192066;pointer-events:none}
+#bar span{position:absolute;top:50%;transform:translate(-50%,-50%);left:1px;background:#fffdf8;color:#20262b;width:42px;height:42px;box-shadow:0 2px 14px #0004;display:grid;place-items:center;border-radius:50%;transition:width .16s,height .16s}
+#bar span svg{width:24px;height:24px;stroke-width:2}
+#box.dividing #bar span{width:46px;height:46px}#slider{position:absolute;inset:0;margin:0;width:100%;height:100%;opacity:0;cursor:inherit;touch-action:pan-y}
+#box.zoomed #slider{touch-action:none}
+#box:has(:focus-visible) #bar span{outline:3px solid #a6671e;outline-offset:2px}
+#missing{position:absolute;inset:0;background:var(--panel);display:grid;place-items:center;padding:18px}
+#viewer.pair #box{aspect-ratio:calc(2 * var(--aspect));cursor:default}
+#viewer.pair #box.zoomed{cursor:grab}
+#viewer.pair .pane{width:50%;clip-path:none}
+#viewer.pair #paneB{left:50%}
+#viewer.pair #bar{left:50%;background:#141a21}
+#viewer.pair #bar span,#viewer.pair #slider{display:none}
+.roi{display:none;position:absolute;box-shadow:inset 0 0 0 1.5px var(--color),inset 0 0 0 2.5px #131b2555;background:color-mix(in srgb,var(--color) 8%,transparent)}
+.annotate .roi{display:block}
+.tools{padding:12px 16px;justify-content:space-between;border-top:1px solid var(--fine)}
+.modes{background:var(--bg);padding:3px;border-radius:9px;gap:2px}
+.modes button{padding:5px 14px;min-height:31px;font-size:13px;gap:7px;border-radius:6px;color:var(--muted)}
+.modes button[aria-pressed=true]{background:var(--lift);color:var(--text);box-shadow:0 1px 4px #0002}
+.modes button:hover{color:var(--text)}
+.modes button[aria-pressed=true] svg{color:var(--gold)}
+.toolright{gap:4px}.toolright .rule{margin:0 7px}
+#zoom{font:500 14px "Segoe UI",sans-serif;font-variant-numeric:tabular-nums;width:57px;height:31px;border-radius:6px}
+.caption{font-size:12px;color:var(--dim);justify-content:space-between;gap:12px;margin:12px 3px 0}
+#hint{display:flex;align-items:center;gap:7px}
+#hint svg{width:15px;height:15px}#filetype{font-variant-numeric:tabular-nums;white-space:nowrap}
+#viewer.full{position:fixed;inset:0;z-index:20;border:0;border-radius:0;display:flex;flex-direction:column;background:#0b1016}
+#viewer.full #stage{flex:1;min-height:0;aspect-ratio:auto}
+#viewer.full .tools{justify-content:center;gap:36px;background:var(--panel);padding-bottom:max(12px,env(safe-area-inset-bottom))}
+#viewer.full #box{width:min(100%,var(--wide,100%))}
+aside{display:grid;gap:18px;align-content:start}
+.pad,.essay,.plate{padding:22px}
+.head,.subhead{justify-content:space-between;gap:10px}
+.head h2,.insight h3{gap:9px}.head h2 svg,.insight h3 svg{color:var(--gold);width:19px;height:19px}
+.fields{display:grid;grid-template-columns:minmax(0,1fr) 35px;gap:10px 12px;margin:16px 0 18px}
+.select{position:relative;gap:10px;min-width:0;height:45px;grid-column:1}
+.select b,.select svg{position:absolute;pointer-events:none}.select b{left:11px}.select svg{right:11px;color:var(--muted);width:16px}
+select{width:100%;height:100%;background:var(--lift);border:1px solid var(--edge);border-radius:9px;padding:0 31px 0 44px;appearance:none;outline:none;font-size:14px;text-overflow:ellipsis}
+select:hover{border-color:var(--dim)}
+#swap{grid-row:1 / 3;grid-column:2;align-self:center;border:1px solid var(--edge);width:35px;height:38px}
+.more{gap:4px;font-size:13px;color:var(--gold);min-height:30px}
+.more:hover{text-decoration:underline;text-underline-offset:4px}.more svg{width:15px;height:15px}
+#quick{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:10px}
+#quick button{padding:7px 0;font-size:13px;min-height:37px;color:var(--muted);background:var(--lift);border:1px solid var(--edge);border-radius:7px}
+#quick button:hover,#quick button[aria-pressed=true]{color:var(--gold);background:var(--gold-bg);border-color:color-mix(in srgb,var(--gold) 65%,transparent)}
+#stats{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums;margin:12px 0 5px}
+#stats td,#stats th{text-align:right;width:29%;font-size:14px;padding:8px 0;border-bottom:1px solid var(--fine);font-weight:500}
+#stats th{font-size:13px;padding:4px 0 8px}
+#stats th:first-child,#stats td:first-child{text-align:left;font-size:13px;font-weight:400;color:var(--muted);width:42%}
+#stats th:first-child{color:var(--dim);font-size:12px}
+#stats td:first-child em{display:inline-block;width:8px;height:8px;border-radius:2px;margin-right:8px;opacity:.9}
+#stats td.na{color:var(--dim)}
+#statnote:not(:empty){font-size:12px;color:var(--dim);margin-top:8px}
+.insight{margin-top:17px}.insight h3{gap:7px}.insight p{margin-top:7px;color:var(--muted);font-size:14px;line-height:1.8}
+footer.wrap{justify-content:space-between;gap:12px;padding:18px 0 24px;margin-top:30px;border-top:1px solid var(--fine);font-size:12px;color:var(--dim)}
+dialog{color:var(--text);padding:0;width:min(92vw,630px);max-height:88dvh;overflow:auto;box-shadow:0 20px 80px #0006}
+dialog::backdrop{background:#050a12aa;backdrop-filter:blur(5px)}
+dialog .head{position:sticky;top:0;padding:15px 22px;background:var(--panel);z-index:1;border-bottom:1px solid var(--fine)}
+#content{padding:20px 24px 25px}
+#content p,.essay p,#how,#sample{color:var(--muted);line-height:1.85}
+#content h3{margin:16px 0 6px}#content h3:first-child{margin-top:0}
+#content .list{display:grid;grid-template-columns:1fr 1fr;gap:9px}
+.list button{font-size:14px;text-align:left;border:1px solid var(--edge);padding:9px 12px;border-radius:8px}
+.list small{font-size:12px;color:var(--muted);display:block;margin-top:3px}
+.list button:hover,.list button[aria-pressed=true]{border-color:var(--gold);color:var(--gold);background:var(--gold-bg)}
+.shortcut{padding:11px 0;border-bottom:1px solid var(--fine);display:flex;justify-content:space-between;align-items:center;gap:12px}
+kbd{background:var(--lift);border-radius:5px;border:1px solid var(--edge);padding:2px 9px;white-space:nowrap}
+dialog.enlarged{width:min(95vw,2000px);max-height:95dvh}
+.enlarged #content{padding:0;overflow:auto;background:white}
+.enlarged img{width:100%;display:block;cursor:zoom-in}.enlarged img.natural{width:max(148%,1100px);cursor:zoom-out}
+.atlasgrid{display:grid;grid-template-columns:240px minmax(0,1fr);gap:22px;align-items:start}
+#topics{display:grid;gap:5px;padding:12px}
+#topics button{display:flex;gap:14px;padding:12px 16px;align-items:center;border-radius:8px;color:var(--muted)}
+#topics small,.arrows span{font-variant-numeric:tabular-nums;font-size:12px}
+#topics button:hover{background:var(--lift)}
+#topics button[aria-pressed=true]{color:var(--gold);background:var(--gold-bg);font-weight:600}
+.plate h2,.essay h2{font-size:19px}
+.arrows{gap:7px;color:var(--muted)}
+#sample{font-size:13px;margin:6px 0 16px}
+#inspect{position:relative;background:white;display:grid;place-items:center;width:100%;border-radius:9px;overflow:hidden;cursor:zoom-in;padding:10px;min-height:245px}
+#plot{width:100%;display:block}
+#inspect span{position:absolute;right:10px;top:10px;padding:9px;background:#141923d9;color:#fff;border-radius:7px}
+#how{margin-top:16px}.plotlinks{justify-content:space-between;margin-top:18px;padding-top:14px;border-top:1px solid var(--fine)}
+.plotlinks a,.readme{gap:8px;color:var(--muted);font-size:13px}
+.plotlinks a:hover,.essay a,#content a,.essay h3{color:var(--gold)}
+.overview{display:grid;grid-template-columns:1.2fr 1fr;gap:20px}
+.essay{padding:27px}.essay p{margin:10px 0}.essay h3{margin-top:18px}
+.art{gap:18px;margin:20px 0}.art img{width:42%;border-radius:8px;max-height:145px;object-fit:contain}.art h3{margin:0}.art p{margin:4px 0}
+#credits{display:grid;gap:7px;color:var(--muted);font-size:13px}#credits span{display:inline-block;width:87px;color:var(--text)}
+@media(min-width:1100px) and (max-height:840px){
+  .mast{height:61px}.intro{padding:19px 0}.intro p{margin-top:2px}.scene{aspect-ratio:2.05}
+  .pad{padding:16px 19px}.fields{margin:11px 0 13px;gap:8px 10px}.select{height:41px}#quick{margin-top:7px}#quick button{min-height:34px;padding:5px 0}
+  .insight{margin-top:13px}.insight p{font-size:13px}aside{gap:14px}#stats td{padding:6px 0}
+  .tools{padding:9px 13px}
+}
+
+#box[data-spot="detail"] .dark,#box[data-spot="dark"] .detail{display:none}
+#stats td:has(.locate){padding-top:0;padding-bottom:0}
+.locate{display:flex;align-items:center;height:34px;white-space:nowrap}
+.locate svg{margin-left:7px;width:14px;height:14px;opacity:.75}
+.locate:hover,.locate[aria-pressed=true]{color:var(--gold)}
+.locate[data-spot=detail]:is(:hover,[aria-pressed=true]){color:var(--blue)}
+@media(max-width:365px){.locate svg{margin-left:3px;width:12px}#stats td:first-child em{margin-right:4px}}
+@media(max-width:1170px){
+  .wrap{width:94%}.desk{gap:17px;--row:329px}
+  .pad{padding:16px}#scenes{gap:9px}.scene{width:110px}
+  #pages{gap:20px}.brand{font-size:19px}
+  .fields{margin:12px 0;gap:8px}.select{height:41px}
+  #quick{gap:6px;margin-top:6px}#quick button{font-size:12px;min-height:34px;padding:5px 0}
+  #stats td{padding:6px 0}aside{gap:14px}.insight p{font-size:13px}
+}
+@media(max-width:970px){
+  .intro{padding:22px 0}h1{font-size:24px}.intro p{font-size:13px}
+  .scene{width:98px;aspect-ratio:1.64}.scene span{left:8px;bottom:5px;font-size:12px}
+  #pages a{font-size:14px;gap:6px}#keys span{display:none}.utilities{gap:10px}
+  .desk{display:block}aside{margin-top:16px;grid-template-columns:repeat(2,minmax(0,1fr))}
+  .caption{margin:9px 0}.tools{padding:9px 12px}.atlasgrid{grid-template-columns:190px minmax(0,1fr);gap:12px}
+  #topics{padding:8px}#topics button{padding:9px 11px}.overview{gap:12px;grid-template-columns:1fr 1fr}.essay{padding:18px}
+}
+@media(max-width:790px){
+  .wrap{width:min(92%,670px)}.mast{height:97px;align-items:start;padding-top:10px}.brand{height:34px;font-size:18px;gap:9px}.brand svg{width:32px}
+  #pages{bottom:0;width:100%;justify-content:space-between;height:43px;gap:0}
+  #pages a{font-size:14px;padding:0 2px;gap:6px}.utilities{gap:8px}
+  .intro{padding:17px 0 16px;display:block}.intro p{font-size:12px;margin-top:2px}
+  #scenes{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:9px;margin-top:16px}
+  .scene{width:100%;aspect-ratio:1.7;min-height:55px}.scene span{font-size:12px;left:7px;bottom:4px}.scene svg{top:4px;right:4px;width:14px;height:14px}
+  .scene[aria-pressed=true]{outline-offset:1px}
+  .desk aside,.overview,.atlasgrid{grid-template-columns:minmax(0,1fr)}
+  .desk aside{margin-top:12px}.tools,#viewer.full .tools{padding:8px;justify-content:space-between;gap:2px}
+  .tag{top:9px;gap:5px;padding:4px 7px 4px 4px;font-size:11px;max-width:46%;border-radius:6px}.ta{left:8px}.tb{right:8px}
+  .tag b{font-size:11px;width:18px;height:18px}#bar span{width:34px;height:34px}
+  .modes button{padding:4px 8px;gap:4px;font-size:12px}.toolright{gap:0}.toolright .rule{margin:0 3px}
+  #zoom{width:44px;font-size:13px}.toolright .icon{width:31px}
+  #filetype{display:none}.caption{font-size:11px}.readme{margin-top:10px}
+  #topics{display:flex;overflow:auto;scrollbar-width:thin}#topics button{white-space:nowrap;gap:7px}
+  .plate{padding:15px}.plate h2,.essay h2{font-size:16px}#inspect{min-height:125px;padding:4px}
+  .arrows{gap:0}.arrows button{width:26px}#inspect span{padding:5px;top:4px;right:4px}#inspect svg{width:14px;height:14px}
+  #content{padding:16px}.list button{padding:8px;font-size:13px}.list small{font-size:11px}
+  footer.wrap{flex-wrap:wrap;gap:6px}
+}
+@media(max-width:430px){.modes svg{display:none}.modes button{padding:3px 10px}.tools .rule{display:none}.modes button[aria-pressed=true]{color:var(--gold)}}
+@media(max-width:365px){#pages a{font-size:13px;gap:4px}.modes button{padding:4px 6px}#stats td{font-size:13px}#content .list{grid-template-columns:1fr}.toolright .icon{width:28px}.scene span{font-size:11px}}
+@media(prefers-reduced-motion:reduce){*,*:before,*:after{transition:none!important}}
+
+@media(min-width:791px){#pages{top:0;height:100%}}
+#viewer:not(.full) #stage{aspect-ratio:auto}
+.desk:has(.pair:not(.full)){grid-template-columns:minmax(0,1fr)}
+@media(min-width:791px){.desk:has(.pair:not(.full)) aside{grid-template-columns:repeat(2,minmax(0,1fr))}}
+#box .tag{transition:opacity .15s}
+#box.dividing .tag,#box.zoomed .tag,#box.annotate .tag,.noA .ta,.noB .tb{opacity:0}
+#bar::after{content:attr(data-pos);position:absolute;top:calc(50% + 30px);left:1px;transform:translateX(-50%);font-size:12px;font-variant-numeric:tabular-nums;background:#10161fe0;color:white;padding:2px 9px;border-radius:7px;opacity:0}
+#box.dividing #bar::after{opacity:1}
+#inspect span{display:none}
+#sample{margin:0}
+.chartLegend{display:flex;align-items:center;justify-content:space-between;margin:4px 0 13px;gap:6px}
+.chartLegend .more{white-space:nowrap}
+#inspect{min-height:unset}
+#quick button{font-size:13px}
+#statnote:empty{display:none}
+@media(min-width:1171px){
+ .measures{padding:18px 22px}.insight{margin-top:13px}
+ #stats{margin-top:7px}#stats td{padding:6px 0}
+ .settings{padding-block:19px}.fields{margin:12px 0 14px}
+ #quick{margin-top:7px}
+}
+@media(min-width:971px) and (max-height:840px){
+ .settings,.measures{padding-block:14px}#stats{margin-top:4px}.insight{margin-top:10px}
+ .fields{margin:10px 0 11px}#stats td{padding:5px 0}.insight p{margin-top:4px}
+}
+@media(max-width:600px){
+ #viewer.pair #box{aspect-ratio:calc(var(--aspect) / 2)}
+ #viewer.pair .pane{width:100%;height:50%}
+ #viewer.pair #paneB{left:0;top:50%}
+ #viewer.pair #bar{width:100%;height:2px;top:50%}
+ #viewer.pair .tb{top:calc(50% + 9px);left:8px;right:auto;width:max-content}
+ .chartLegend{align-items:start}.chartLegend .more{min-height:23px}
+ #quick button{font-size:12px}
+}
+@media(prefers-reduced-motion:no-preference){
+ .page:not([hidden]),dialog[open]{animation:enter .18s ease-out}
+ @keyframes enter{from{opacity:.5}to{opacity:1}}
+}
+</style>
+</head>
+<body>
+<header><div class="wrap mast">
+  <a href="#compare" class="brand" aria-label="江上对照首页">
+    <svg width="42" height="38" viewBox="0 0 46 40" fill="none" aria-hidden="true">
+      <circle cx="28" cy="12" r="9.5" fill="currentColor"/>
+      <path d="M2 22Q12 14 23 20T44 18M2 28Q12 20 23 26T44 24M4 33.5Q12 27 23 32T42 30.5" stroke="var(--top)" stroke-width="5.4"/>
+      <path d="M2 22Q12 14 23 20T44 18M2 28Q12 20 23 26T44 24M4 33.5Q12 27 23 32T42 30.5" stroke="currentColor" stroke-width="2.3" stroke-linecap="round"/>
+    </svg>江上对照
+  </a>
+  <nav id="pages" aria-label="主导航">
+    <a href="#compare" aria-current="page"><i data-i="split"></i>影像对照</a>
+    <a href="#atlas"><i data-i="chart"></i>实验图谱</a>
+    <a href="#about"><i data-i="book"></i>项目概览</a>
+  </nav>
+  <div class="utilities">
+    <button id="keys" class="quiet" title="操作指南与快捷键 (?)"><i data-i="keyboard"></i><span>快捷键</span></button>
+    <span class="rule"></span>
+    <button id="theme" class="icon" aria-label="切换浅色模式" title="切换浅色模式"><i data-i="sun"></i></button>
+  </div>
+</div></header>
+<main class="wrap">
+  <section id="compare" class="page">
+    <div class="intro">
+      <div><h1>黄浦江的两种画法</h1><p>CycleGAN 与神经风格迁移（NST）的视觉对比</p></div>
+      <div id="scenes" role="group" aria-label="选择场景"></div>
+    </div>
+    <div class="desk">
+      <section class="canvascol" aria-label="画面对照">
+        <div id="viewer" class="panel">
+          <div id="stage">
+            <div id="box">
+              <div id="paneB" class="pane"><div class="layer"><img id="back" alt="B 图" draggable="false"></div></div>
+              <div id="paneA" class="pane"><div class="layer"><img id="front" alt="A 图" draggable="false"></div></div>
+              <div class="tag ta"><b class="a">A</b><span id="ll"></span></div>
+              <div class="tag tb"><b class="b">B</b><span id="rr"></span></div>
+              <div id="bar"><span><i data-i="grip"></i></span></div>
+              <input type="range" aria-label="A 图所占百分比，使用左右方向键微调" min="0" max="100" step="1" id="slider" value="50">
+              <div id="missing" hidden>未找到图像，请完整解压工程并保留相对路径。</div>
+            </div>
+          </div>
+          <div class="tools">
+            <div class="modes" role="group" aria-label="对照方式">
+              <button id="split" aria-pressed="true" title="拖动分界线对照"><i data-i="split"></i>滑动</button>
+              <button id="side" aria-pressed="false" title="同步并排对照"><i data-i="pair"></i>并排</button>
+            </div>
+            <div class="toolright">
+              <button class="icon" id="mark" title="显示测量区域 (M)" aria-label="显示测量区域" aria-pressed="false"><i data-i="scan"></i></button>
+              <span class="rule"></span>
+              <button id="minus" class="icon" title="缩小 (−)" aria-label="缩小"><i data-i="minus"></i></button>
+              <button id="zoom" title="还原视图 (0)" aria-label="还原缩放与分界线">100%</button>
+              <button class="icon" id="plus" aria-label="放大" title="放大 (+)"><i data-i="plus"></i></button>
+              <span class="rule"></span>
+              <button class="icon" id="expand" aria-label="进入全屏对照" title="全屏对照 (F)"><i data-i="expand"></i></button>
+            </div>
+          </div>
+        </div>
+        <div class="caption"><span id="hint"></span><span id="filetype"></span></div>
+      </section>
+      <aside>
+        <section class="panel settings pad">
+          <div class="head"><h2><i data-i="tune"></i>对照设置</h2><button id="reset" class="quiet" title="还原当前场景的默认对照"><i data-i="reset"></i>重置</button></div>
+          <div class="fields">
+            <label class="select"><b class="a">A</b><select id="left" aria-label="A 图，左侧图层"></select><i data-i="down"></i></label>
+            <label class="select"><b class="b">B</b><select id="right" aria-label="B 图，右侧图层"></select><i data-i="down"></i></label>
+            <button class="icon" id="swap" title="互换 A / B (S)" aria-label="互换左右图层"><i data-i="swap"></i></button>
+          </div>
+          <div class="subhead"><h3>快速预设</h3><button class="more" id="choose">全部预设<i data-i="right"></i></button></div>
+          <div id="quick" role="group" aria-label="快速预设"></div>
+        </section>
+        <section class="panel pad measures">
+          <div class="head"><h2><i data-i="bars"></i>量化指标</h2><button class="quiet" id="glossary">指标说明<i data-i="info"></i></button></div>
+          <table id="stats"><thead><tr><th>测量项</th><th class="a">A</th><th class="b">B</th></tr></thead><tbody id="numbers"></tbody></table>
+          <div id="statnote"></div>
+          <div class="insight"><h3><i data-i="eye"></i><span id="focusTitle">观察提示</span></h3><p id="note" aria-live="polite"></p></div>
+        </section>
+      </aside>
+    </div>
+  </section>
+  <section id="atlas" class="page" hidden>
+    <div class="intro"><div><h1>实验图谱</h1><p>从特征统计到边界细节，按问题查阅九组固定取样的结果。</p></div></div>
+    <div class="atlasgrid">
+      <nav class="panel" id="topics" aria-label="选择图表"></nav>
+      <article class="panel plate">
+        <div class="head"><h2 id="plotTitle"></h2><div class="arrows"><button class="icon" id="prev" title="上一张" aria-label="上一张"><i data-i="left"></i></button><span id="index"></span><button class="icon" id="next" title="下一张" aria-label="下一张"><i data-i="right"></i></button></div></div>
+        <div class="chartLegend"><p id="sample"></p><button id="plotZoom" class="more"><i data-i="zoom"></i>放大图表</button></div>
+        <button id="inspect" aria-label="放大查看图表"><img id="plot" alt="实验图表"></button>
+        <p id="how" aria-live="polite"></p>
+        <div class="plotlinks"><a id="csv" download><i data-i="download"></i>原始数据 CSV</a><button id="relate" class="more">查看相关对照<i data-i="right"></i></button></div>
+      </article>
+    </div>
+  </section>
+  <section id="about" class="page" hidden>
+    <div class="intro"><div><h1>项目概览</h1><p>黄浦江的两种画法　/　周飞扬</p></div><a class="readme" href="README.md" target="_blank" rel="noopener"><i data-i="book"></i>项目文档 README<i data-i="external"></i></a></div>
+    <div class="overview">
+      <article class="panel essay"><h2>一张照片，两条生成路径</h2><p>两张主图各有莫奈和浮世绘两种画风。每个组合都从同一张 640 × 480 的照片开始，便于逐像素对照船窗、塔尖与岸线。另用暮色浦东和金门大桥检验同一处理在新场景下的表现。</p>
+      <h3>CycleGAN · 单次前向生成</h3><p>按画风载入预训练生成器，经过编码、九个残差块和解码得到图像。项目没有重新训练生成器。比较原片与选择性平滑的输入，可以观察细微纹理对生成结果的影响。</p>
+      <h3>NST · 逐图优化</h3><p>固定 VGG19，用原片提供内容特征，以画作提供风格统计。Adam 以 0.025 的学习率更新像素 180 步。标准组的风格权重为 5，分区组再分别指定天空与江面的纹理目标。</p>
+      <button class="more" id="tryPair">对照两种方法<i data-i="right"></i></button></article>
+      <article class="panel essay"><h2>两幅风格参考画</h2><div class="art"><img src="inputs/monet.jpg" alt="莫奈 日出·印象" loading="lazy"><div><h3>日出·印象</h3><p>克洛德·莫奈</p></div></div>
+      <div class="art"><img src="inputs/ukiyoe.jpg" alt="葛饰北斋 神奈川冲浪里" loading="lazy"><div><h3>神奈川冲浪里</h3><p>葛饰北斋</p></div></div>
+      <p>这两幅画直接用于 NST 优化。更换评价参考画后，结果的排序也可能改变。<a href="results/reference.csv" download>参考画对照 CSV</a></p></article>
+      <article class="panel essay"><h2>怎样解读指标</h2><p>四组主对照中，以 1 像素尺度计算主体梯度相似度，CycleGAN 均领先。改用 3 像素后，仅一组仍领先。细吊索和大轮廓对平滑尺度的反应不同。</p><p>测量框和轮廓由人工标定。重复测量不增加独立样本数，暗点率也不能单独判断画面质量。</p><a href="results/scale.csv" download>尺度对照 CSV</a></article>
+      <article class="panel essay"><h2>素材与版本</h2><p id="version"></p><div id="credits"></div></article>
+    </div>
+  </section>
+</main>
+<footer class="wrap"><span>江上对照　/　黄浦江的两种画法</span><span id="foot"></span></footer>
+<dialog id="dialog" aria-labelledby="dialogTitle">
+  <div class="head"><h2 id="dialogTitle"></h2><button class="icon" id="close" aria-label="关闭"><i data-i="x"></i></button></div>
+  <div id="content"></div>
+</dialog>
+<script>'use strict';
+const $=id=>document.getElementById(id);
+const compact=false, data={"city":{"":{"dark":0.0,"detail":1.0},"_monet_edge":{"dark":0.3625473,"detail":0.8255955,"distance":0.0178097,"time":11.2738504},"_monet_gan":{"dark":0.0,"detail":0.9217647,"distance":0.0616908,"time":0.12307225},"_monet_nst":{"dark":0.4518705,"detail":0.6945968,"distance":0.0169528,"time":10.9496431},"_monet_strong":{"dark":0.4361076,"detail":0.6620854,"distance":0.0151767,"time":10.5969187},"_monet_weak":{"dark":0.6410256,"detail":0.7503861,"distance":0.0222008,"time":10.8815753},"_ukiyoe_blur":{"dark":0.0,"detail":0.8229597,"distance":0.101},"_ukiyoe_edge":{"dark":27.4485078,"detail":0.8144597,"distance":0.0450559,"time":10.9196794},"_ukiyoe_fused":{"dark":0.9773014,"detail":0.8214593,"distance":0.1012582},"_ukiyoe_gan":{"dark":6.284153,"detail":0.8208025,"distance":0.0988088,"time":0.1228286},"_ukiyoe_global":{"dark":0.0,"detail":0.5682456,"distance":0.1537166},"_ukiyoe_nst":{"dark":26.4396805,"detail":0.7616651,"distance":0.0456222,"time":10.8340656},"_ukiyoe_r25":{"dark":0.0052543,"detail":0.822218,"distance":0.0999386},"_ukiyoe_r50":{"dark":0.714586,"detail":0.8209079,"distance":0.0996362},"_ukiyoe_r75":{"dark":3.5781841,"detail":0.820492,"distance":0.0992363},"_ukiyoe_select":{"dark":0.0,"detail":0.8241838,"distance":0.1099449},"_ukiyoe_strong":{"dark":23.6023539,"detail":0.7179547,"distance":0.041673,"time":12.6002061},"_ukiyoe_ud":{"dark":6.7833123,"detail":0.7938592,"distance":0.0990932},"_ukiyoe_weak":{"dark":32.5504414,"detail":0.8126424,"distance":0.0515028,"time":10.8045336},"_hard":{"dark":0.0},"_soft4":{"dark":0.220681},"_soft8":{"dark":0.4045818},"_soft16":{"dark":0.7356032},"_native_blur":{"dark":0.0},"_frozen_blur":{"dark":0.0},"_half":{"dark":29.7604035,"detail":0.7864437},"_paired":{"dark":0.3835645,"detail":0.7857227},"_swapped":{"dark":31.2421185,"detail":0.7901794},"_contour":{"dark":1.686633,"detail":0.7719584},"_box0":{"dark":0.4518705},"_box4":{"dark":0.5989912},"_line0":{"dark":2.8058008}},"alt":{"":{"dark":0.0,"detail":1.0},"_monet_edge":{"dark":0.4785156,"detail":0.9008763,"distance":0.0218661,"time":11.2154363},"_monet_gan":{"dark":0.0,"detail":0.9711333,"distance":0.0711745,"time":0.1287389},"_monet_nst":{"dark":0.3183594,"detail":0.8397622,"distance":0.0226693,"time":12.1017294},"_monet_strong":{"dark":0.0820312,"detail":0.8189708,"distance":0.0188751,"time":11.1542243},"_monet_weak":{"dark":0.5136719,"detail":0.8716937,"distance":0.0283104,"time":10.6172909},"_ukiyoe_blur":{"dark":0.0,"detail":0.846936,"distance":0.1150913},"_ukiyoe_edge":{"dark":18.0390625,"detail":0.8709811,"distance":0.0370263,"time":10.7272384},"_ukiyoe_fused":{"dark":1.1582031,"detail":0.8885043,"distance":0.1082468},"_ukiyoe_gan":{"dark":3.3964844,"detail":0.870072,"distance":0.1012196,"time":0.12847195},"_ukiyoe_global":{"dark":0.0,"detail":0.7045556,"distance":0.1739352},"_ukiyoe_nst":{"dark":17.3027344,"detail":0.839933,"distance":0.0376707,"time":11.7711919},"_ukiyoe_r25":{"dark":0.1777344,"detail":0.8475181,"distance":0.1103595},"_ukiyoe_r50":{"dark":1.7988281,"detail":0.8552444,"distance":0.1049306},"_ukiyoe_r75":{"dark":2.8515625,"detail":0.8638094,"distance":0.1021645},"_ukiyoe_select":{"dark":0.6230469,"detail":0.8563404,"distance":0.1392073},"_ukiyoe_strong":{"dark":14.2675781,"detail":0.8079144,"distance":0.0351036,"time":12.8283655},"_ukiyoe_ud":{"dark":2.390625,"detail":0.8853496,"distance":0.1020698},"_ukiyoe_weak":{"dark":23.9433594,"detail":0.8784765,"distance":0.0461704,"time":11.3123533},"_hard":{"dark":0.6308594},"_soft4":{"dark":0.7167969},"_soft8":{"dark":0.84375},"_soft16":{"dark":1.0585938},"_native_blur":{"dark":0.0},"_frozen_blur":{"dark":0.0},"_half":{"dark":23.4765625,"detail":0.8587361},"_paired":{"dark":0.4960938,"detail":0.8358029},"_swapped":{"dark":30.1738281,"detail":0.8745722},"_contour":{"dark":1.546875,"detail":0.8549736},"_box0":{"dark":0.5253906},"_box4":{"dark":0.6230469},"_line0":{"dark":1.6445312}},"dusk":{"":{"dark":0.0,"detail":1.0},"_monet_gan":{"dark":0.0,"detail":0.9165141},"_monet_nst":{"dark":4.5009074,"detail":0.6958946},"_ukiyoe_gan":{"dark":4.4283122,"detail":0.8505211},"_ukiyoe_nst":{"dark":28.4573503,"detail":0.7502219},"_ukiyoe_select":{"dark":4.6098004,"detail":0.8611434},"_ukiyoe_global":{"dark":1.9600726,"detail":0.6086375},"_hard":{"dark":4.8275862},"_soft4":{"dark":4.7186933},"_soft8":{"dark":4.7186933},"_soft16":{"dark":4.3012704}},"bridge":{"":{"dark":0.0,"detail":1.0},"_monet_gan":{"dark":0.0,"detail":0.93794},"_monet_nst":{"dark":0.3609542,"detail":0.7402395},"_ukiyoe_gan":{"dark":0.3766478,"detail":0.8631944},"_ukiyoe_nst":{"dark":18.5394434,"detail":0.7950531},"_ukiyoe_select":{"dark":0.0,"detail":0.8573571},"_ukiyoe_global":{"dark":0.0,"detail":0.5560333},"_hard":{"dark":0.0},"_soft4":{"dark":0.0},"_soft8":{"dark":0.0},"_soft16":{"dark":0.0104624}}};
+const iconPaths={
+ split:'M10 4H5a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h5m5 0h4a2 2 0 0 0 2-2V6a2 2 0 0 0-2-2h-4M12 2v20M5.5 12h4m-2-2 2 2-2 2m11-2h-4m2-2-2 2 2 2',
+ chart:'M3 3v17h18M7 14l4-5 4 3 6-8',
+ book:'M12 6C9 4 5 4 2 5v14c3-1 7-1 10 1 3-2 7-2 10-1V5c-3-1-7-1-10 1v14',
+ keyboard:'M4 5h16a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2ZM6 9h.1m3.9 0h.1m3.9 0h.1m3.9 0h.1M6 12h.1m3.9 0h.1m3.9 0h.1m3.9 0h.1M8 15.5h8',
+ sun:'M17 12a5 5 0 1 1-10 0 5 5 0 1 1 10 0ZM12 2v2m0 16v2M2 12h2m16 0h2M4.9 4.9l1.4 1.4m11.4 11.4 1.4 1.4M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4',
+ moon:'M21 13a9 9 0 0 1-10-10 9 9 0 1 0 10 10Z',check:'M4 12l5 5L20 6',
+ tune:'M3 6h5m4 0h9M3 12h11m4 0h3M3 18h3m4 0h11M12 6a2 2 0 1 1-4 0 2 2 0 0 1 4 0Zm6 6a2 2 0 1 1-4 0 2 2 0 0 1 4 0Zm-8 6a2 2 0 1 1-4 0 2 2 0 0 1 4 0Z',
+ bars:'M4 20v-7h3v7H4Zm6.5 0V4h3v16h-3Zm6.5 0V9h3v11h-3Z',
+ info:'M22 12a10 10 0 1 1-20 0 10 10 0 1 1 20 0ZM12 11v5m0-9v.3',
+ reset:'M3 10a9 9 0 1 1 2 8M3 4v6h6',
+ grip:'M9 6l-6 6 6 6m6-12 6 6-6 6',
+ swap:'M7 20V4L3 8m4-4 4 4m6-4v16l4-4m-4 4-4-4',
+ eye:'M2 12Q12-3 22 12 12 27 2 12ZM15.5 12a3.5 3.5 0 1 1-7 0 3.5 3.5 0 1 1 7 0Z',
+ right:'M9 5l7 7-7 7',left:'M15 5l-7 7 7 7',down:'M5 9l7 7 7-7',
+ pair:'M2 4h8v16H2zM14 4h8v16h-8z',zoom:'M17 10a7 7 0 1 1-14 0 7 7 0 1 1 14 0Zm-2 5 6 6M7 10h6m-3-3v6',
+ scan:'M3 9V4h5m8 0h5v5m0 6v5h-5m-8 0H3v-5M7 9h10v6H7z',
+ plus:'M5 12h14M12 5v14',minus:'M5 12h14',expand:'M4 10V4h6m4 0h6v6m0 4v6h-6m-4 0H4v-6',
+ shrink:'M10 4v6H4m16 0h-6V4m0 16v-6h6M4 14h6v6',
+ mouse:'M5 9a7 7 0 0 1 14 0v6a7 7 0 0 1-14 0ZM12 6v4',
+ download:'M12 3v12l5-5m-5 5-5-5M4 15v5h16v-5',external:'M14 4h6v6m0-6L10 14m0-9H4v15h15v-6',x:'M6 6l12 12M6 18 18 6'
+};
+const icon=k=>`<svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="${iconPaths[k]}"/></svg>`;
+document.querySelectorAll('[data-i]').forEach(e=>e.outerHTML=icon(e.dataset.i));
+const photos={
+ city:['江上游船','Brian Kell',[38,32,350,93],[80,300,490,428]],
+ alt:['东方明珠','Ishai Bar',[180,32,580,160],[72,48,154,380]],
+ dusk:['暮色浦东','Dynastie des Tang',[185,82,280,140],[125,6,203,280]],
+ bridge:['金门大桥','Jon Sullivan',[22,36,184,154],[238,14,429,274]]
+};
+let scene='city',pair=false,zoom=1,panX=0,panY=0,marks=false,splitAt=50,topic=0,drag=null,spot=null,savedView=null;
+const L=$('left'),R=$('right'),viewer=$('viewer'),box=$('box'),slider=$('slider'),dialog=$('dialog');
+const pct=(n,d=2)=>n.toFixed(d)+'%';
+const options=[
+ ['输入',[['','原始照片']]],
+ ...[['monet','莫奈'],['ukiyoe','浮世绘']].map(([s,n])=>[n,[['gan','CycleGAN'],['nst','NST'],['weak','NST 权重 1'],['strong','NST 权重 25'],['edge','NST 边缘约束']].map(([k,v])=>['_'+s+'_'+k,n+' · '+v])]),
+ ['浮世绘 · 输入干预',[['select','选择性平滑'],['global','全图平滑'],['fused','四向融合'],['ud','上下翻转后还原'],['blur','局部平滑'],['r25','加回 25%'],['r50','加回 50%'],['r75','加回 75%']].map(([k,n])=>['_ukiyoe_'+k,'浮世绘 · '+n])],
+ ['浮世绘 · 归一化',[['_native_blur','正常归一化'],['_frozen_blur','固定归一化统计']]],
+ ['浮世绘 · 局部回贴',[['_hard','直接贴回'],['_soft4','羽化 4 像素'],['_soft8','羽化 8 像素'],['_soft16','羽化 16 像素']]],
+ ['浮世绘 · 区域 NST',[['_half','全局权重 2.5'],['_paired','天空与水面对应'],['_swapped','天空与水面对调'],['_box0','矩形 · 硬边'],['_box4','矩形 · 柔化'],['_line0','沿轮廓 · 硬边'],['_contour','沿轮廓 · 柔化']]]
+];
+const labels=Object.fromEntries(options.flatMap(([,pairs])=>pairs));
+const paths={};
+for(const [idx,group] of options.entries())for(const [key] of group[1])paths[key]=['','','','','control/','blend/','regions/'][idx];
+const asset=(k,s=scene)=>{
+ const root=paths[k]||(['dusk','bridge'].includes(s)?'transfer/':'');
+ const png=!compact||(!root&&/^_(monet|ukiyoe)_(gan|nst)$/.test(k));
+ return (png?'results/':'previews/')+root+s+k+(png?'.png':'.webp');
+};
+const story={
+ city:['对照岸边金色楼面的反光和船舱窗格，再看原本平滑的天空里出现的竖向暗痕。','比较船舱窗框与屋檐的边缘，再看楼顶红色招牌的笔画。','只平滑左上方的一块天空，观察右上角远处的暗痕。'],
+ alt:['沿塔尖往下看，比较两个红色球体的边缘，再看岸线和天空的留白。','比较塔尖的细线和塔身球体的边缘。','只平滑塔右侧的一块天空，观察画面最左侧的变化。'],
+ dusk:['看粉紫色的天空和楼群灯光，再沿江面比较被拉长的亮色倒影。'],
+ bridge:['沿红色桥塔向右看，留意竖向吊索与远处云层的细线。']
+};
+const sets=[
+ ['原片转绘','','_ukiyoe_gan','原片与浮世绘',()=>story[scene][0]],
+ ['从照片到画','','_monet_gan','原片与莫奈',()=>['留意金色楼面和江水反光如何变暖，再看船窗的边框。','从塔尖沿着岸线看，比较色调和建筑轮廓的变化。'][scene==='city'?0:scene==='alt'?1:2]||story[scene][0]],
+ ['浮世绘','_ukiyoe_gan','_ukiyoe_nst','CycleGAN 与 NST',()=> '比较天空中的竖向暗痕和弯曲浪纹，再看相似的纹理是否也出现在水面。'],
+ ['莫奈','_monet_gan','_monet_nst','CycleGAN 与 NST',()=> '比较天空与主体边缘的细碎笔触，观察色彩变化时轮廓是否仍然清晰。'],
+ ['边缘约束','_monet_nst','_monet_edge','标准 NST 与边缘约束',()=>story[scene][1]],
+ ['加回细节','_ukiyoe_blur','_ukiyoe_r75','局部平滑与残差回加 75%',()=> '将平滑滤掉的细节加回 75%，比较同一块天空中的暗痕。'],
+ ['压低暗痕','_ukiyoe_gan','_ukiyoe_select','直接生成与选择性平滑',()=>({city:'选择性平滑减少了船上方的暗痕。再看船舱下排的窗格，留意边缘有没有变得模糊。',alt:'塔右侧的暗痕变少了，塔身的细节相似度也略有下降。',dusk:'塔旁测量框的暗点率由 4.43% 升至 4.61%。右上角看着更干净，测量区内却出现了更多暗点。',bridge:'左上方的暗点在选择性平滑后降为零，右侧云层仍保留了深色轮廓。'})[scene]],
+ ['平滑范围','_ukiyoe_global','_ukiyoe_select','全图平滑与选择性平滑',()=> '两种方法都处理天空。留意'+({city:'船舱的窗格',alt:'塔尖和岸边的楼群',dusk:'亮灯的游船',bridge:'桥塔旁细密的吊索'})[scene]+'，比较平滑范围对主体的影响。'],
+ ['归一化机制','_native_blur','_frozen_blur','重算与复用原片统计量',()=>story[scene][2]+'固定组在 23 层中沿用了原片的统计量。'],
+ ['局部回贴','_ukiyoe_gan','_soft8','直接生成与 8 像素羽化',()=> '只在天空框内回贴选择性平滑结果，向内羽化 8 像素。无损输出中允许区外的像素保持不变。'],
+ ['接缝控制','_hard','_soft16','直接回贴与 16 像素羽化',()=> '观察修补区域的边界，比较深色笔画被截断的位置与羽化后残留的暗痕。'],
+ ['分区迁移','_ukiyoe_nst','_paired','全图风格与区域约束',()=> '比较天空与江面的浪纹分布。水面取样框位于'+(scene==='city'?'右下角':'左下方')+'，留意裁框边缘的直线。'],
+ ['交换目标','_paired','_swapped','交换天空与水面的参考区域',()=> '两幅图使用相同的权重，只对调天空与水面的参考纹理。观察浪纹转移到了哪个区域。'],
+ ['沿轮廓分区','_paired','_contour','矩形裁框与轮廓软掩膜',()=> '分区覆盖范围与边界处理同时改变。对照天际线附近的亮边和远端天空的笔触。'],
+ ['矩形边界柔化','_box0','_box4','固定矩形，改变柔化程度',()=> '同一矩形掩膜的平滑尺度从 0 变到 4 像素。沿天空框的直边比较框内外的纹理衔接。'],
+ ['轮廓边界柔化','_line0','_contour','固定轮廓，改变柔化程度',()=> '两图沿同一条天际线分区，只有掩膜平滑尺度不同。放大 AURORA 招牌上方的楼顶，比较亮边。']
+];
+const allowed=k=>Object.hasOwn(data[scene],k);
+const valid=i=>allowed(sets[i][1])&&allowed(sets[i][2]);
+const selected=()=>sets.findIndex(([,a,b])=>(L.value===a&&R.value===b)||(R.value===a&&L.value===b));
+const press=(e,v)=>e.setAttribute('aria-pressed',String(v));
+const two=n=>String(n).padStart(2,'0');
+function setTheme(light){
+ document.documentElement.classList.toggle('light',light);
+ $('theme').innerHTML=icon(light?'moon':'sun');
+ $('theme').title='切换'+(light?'深':'浅')+'色模式';
+ $('theme').setAttribute('aria-label',$('theme').title);
+}
+try{setTheme(localStorage.getItem('riverTheme')==='light')}catch{setTheme(false)}
+$('theme').onclick=()=>{
+ const light=!document.documentElement.classList.contains('light');
+ setTheme(light);
+ try{localStorage.setItem('riverTheme',light?'light':'dark')}catch{}
+};
+
+const fields=[['dark','天空暗点率',v=>pct(v),'#efb764'],['detail','主体细节 E',v=>v.toFixed(3),'#6fbdeb'],['distance','风格距离 D',v=>v.toFixed(4)],['time','生成用时',v=>v.toFixed(3)+' s']];
+function stats(){
+ const a=data[scene][L.value],b=data[scene][R.value];
+ const cross=L.value&&R.value&&L.value.split('_')[1]!==R.value.split('_')[1];
+ $('numbers').replaceChildren();
+ for(const [k,label,fmt,c] of fields){
+   if(k==='distance'&&cross)continue;
+   if(!(k in a)&&!(k in b))continue;
+   const row=$('numbers').insertRow();
+   const name=row.insertCell();
+   if(c){
+     const locate=document.createElement('button');
+     locate.className='locate';locate.dataset.spot=k;
+     locate.title='定位并放大'+(k==='dark'?'天空':'主体')+'测量框，再按一次返回';
+     locate.innerHTML=`<em style="background:${c}"></em>${label}`+icon('zoom');
+     locate.onclick=()=>locateRegion(k);
+     name.append(locate);
+   }else name.textContent=label;
+   for(const d of [a,b]){
+     const cell=row.insertCell();
+     if(k in d)cell.textContent=fmt(d[k]);
+     else{cell.className='na';cell.textContent='—';cell.title='未测量或不适用'}
+   }
+ }
+ $('statnote').textContent=cross&&a.distance!=null&&b.distance!=null?'参考画不同，已隐藏风格距离。':'';
+}
+function paint(){
+ const i=selected();
+ $('missing').hidden=true;
+ for(const [sel,id,txt] of [[L,'front','ll'],[R,'back','rr']]){
+   const img=$(id),k=sel.value;
+   img.onerror=()=>{$('missing').hidden=false};
+   if(img.getAttribute('src')!==asset(k))img.src=asset(k);
+   img.alt=photos[scene][0]+' · '+labels[k];
+   $(txt).textContent=labels[k];$(txt).parentElement.title=labels[k];
+ }
+ $('note').textContent=i>=0?sets[i][4]():L.value===R.value?'两侧使用相同图层。更换 A 或 B，可对照同一位置的变化。':'自由对照。先看主体轮廓，再比较天空与水面的纹理。可开启测量框定位取样区域。';
+ const ids=(scene==='city'||scene==='alt')?[0,2,3,6,11,13]:[0,2,3,6,7,9];
+ if(i>=0&&!ids.includes(i))ids[5]=i;
+ const focusId=document.activeElement?.dataset?.preset;
+ $('quick').replaceChildren();
+ for(const n of ids){
+   const btn=document.createElement('button');
+   btn.textContent=sets[n][0];btn.title=sets[n][3];btn.dataset.preset=n;
+   press(btn,n===i);btn.onclick=()=>usePreset(n);$('quick').append(btn);
+   if(String(n)===focusId)btn.focus({preventScroll:true});
+ }
+ $('choose').innerHTML='全部预设 '+sets.filter((_,j)=>valid(j)).length+icon('right');
+ const ext=[L.value,R.value].map(k=>asset(k).endsWith('webp')?'WebP 预览':'PNG');
+ $('filetype').textContent='640 × '+(scene==='dusk'?356:480)+'　·　'+[...new Set(ext)].join(' / ');
+ $('foot').textContent='原图摄影　'+photos[scene][1];
+ stats();view();
+}
+function usePreset(i){
+ if(!valid(i))return;
+ [L.value,R.value]=sets[i].slice(1,3);
+ paint();
+}
+function chooseScene(k,initial=false){
+ const old=[L.value,R.value];
+ scene=k;
+ for(const b of $('scenes').children)press(b,b.dataset.key===k);
+ for(const sel of [L,R]){
+   sel.replaceChildren();
+   for(const [name,ops] of options){
+     const group=document.createElement('optgroup');group.label=name;
+     for(const [value,label] of ops)if(allowed(value))group.append(new Option(label,value));
+     if(group.children.length)sel.append(group);
+   }
+ }
+ const h=k==='dusk'?356:480;
+ box.style.setProperty('--aspect',640/h);
+ document.querySelectorAll('.roi').forEach(e=>e.remove());
+ for(const layer of box.querySelectorAll('.layer')){
+   for(const [idx,[x,y,r,b]] of photos[k].slice(2).entries()){
+     const roi=document.createElement('div');roi.className='roi '+(idx?'detail':'dark');
+     roi.style.cssText=`--color:${['#efb764','#6fbdeb'][idx]};left:${100*x/640}%;top:${100*y/h}%;width:${100*(r-x)/640}%;height:${100*(b-y)/h}%`;
+     layer.append(roi);
+   }
+ }
+ [L.value,R.value]=!initial&&old.every(allowed)?old:sets[0].slice(1,3);
+ fit();paint();
+}
+for(const [key,[label,credit]] of Object.entries(photos)){
+ const btn=document.createElement('button');
+ btn.className='scene';btn.dataset.key=key;
+ btn.innerHTML=`<img src="${asset('',key)}" alt=""><span>${label}</span>${icon('check')}`;
+ btn.onclick=()=>chooseScene(key);$('scenes').append(btn);
+ $('credits').insertAdjacentHTML('beforeend',`<div><span>${label}</span>${credit}</div>`);
+}
+$('version').textContent=(compact?'精简版保留八幅主结果 PNG，其他画面与图表为 WebP 预览。请勿从有损预览重新取数。':'完整版使用归档的无损 PNG。')+'展示指标来自无损结果及运行记录。页面在本地读取配套图片，无需联网。';
+$('swap').onclick=()=>{[L.value,R.value]=[R.value,L.value];paint()};
+L.onchange=R.onchange=paint;
+$('reset').onclick=()=>{clearSpot();marks=pair=false;chooseScene(scene,true)};
+const clip=(x,lo,hi)=>Math.max(lo,Math.min(hi,x));
+const stacked=()=>pair&&window.matchMedia('(max-width:600px)').matches;
+function view(){
+ viewer.classList.toggle('pair',pair);
+ box.classList.toggle('zoomed',zoom>1);
+ box.classList.toggle('annotate',marks);
+ box.dataset.spot=spot||'';
+ document.querySelectorAll('.locate').forEach(b=>press(b,b.dataset.spot===spot));
+ press($('mark'),marks);press($('side'),pair);press($('split'),!pair);
+ $('mark').title=(marks?'隐藏':'显示')+'测量区域 (M)';
+ $('mark').setAttribute('aria-label',$('mark').title);
+ const stage=$('stage');
+ if(viewer.classList.contains('full'))box.style.setProperty('--wide',stage.clientHeight*(640/(scene==='dusk'?356:480))*(pair?(stacked()?.5:2):1)+'px');
+ panX=clip(panX,1-zoom,0);panY=clip(panY,1-zoom,0);
+ box.style.setProperty('--x',panX*100+'%');box.style.setProperty('--y',panY*100+'%');box.style.setProperty('--z',zoom);
+ splitTo(splitAt);
+ $('zoom').textContent=Math.round(100*zoom)+'%';$('minus').disabled=zoom<=1;$('plus').disabled=zoom>=5;
+ $('hint').innerHTML=icon(marks?'scan':'mouse')+(marks?'橙框为天空，蓝框为主体。指标按固定区域计算。':zoom>1?'拖动画面同步平移，双击还原':pair?'双击局部同步放大，拖动画面查看细节':'拖动分界线对照，双击画面放大细节');
+ if(spot)$('hint').innerHTML=icon('scan')+(spot==='dark'?'天空测量框':'主体测量框')+'　·　再次点击指标名称可返回原视图';
+}
+function clearSpot(){
+ spot=null;savedView=null;
+ box.removeAttribute('data-spot');
+ document.querySelectorAll('.locate').forEach(b=>press(b,false));
+}
+function locateRegion(k){
+ if(spot===k&&savedView){
+   [zoom,panX,panY,splitAt,marks]=savedView;
+   clearSpot();
+ }else{
+   if(!spot)savedView=[zoom,panX,panY,splitAt,marks];
+   const [x,y,r,b]=photos[scene][k==='dark'?2:3],h=scene==='dusk'?356:480;
+   const cx=(x+r)/1280,cy=(y+b)/(2*h);
+   zoom=Math.min(4,Math.floor(100*Math.min(640/(r-x),h/(b-y))*.87)/100);
+   panX=clip(.5-zoom*cx,1-zoom,0);panY=clip(.5-zoom*cy,1-zoom,0);
+   splitAt=100*(panX+zoom*cx);marks=true;spot=k;
+ }
+ view();
+ const v=viewer.getBoundingClientRect();
+ if(v.top<0||v.bottom>innerHeight)viewer.scrollIntoView({block:'center'});
+}
+function fit(){if(spot)marks=savedView[4];clearSpot();zoom=1;panX=panY=0;splitAt=50;view()}
+function scale(z,x=.5,y=.5){
+ clearSpot();
+ z=clip(z,1,5);
+ panX=x-(x-panX)*z/zoom;panY=y-(y-panY)*z/zoom;zoom=z;view();
+}
+function point(e){
+ const r=box.getBoundingClientRect(),a=(e.clientX-r.left)/r.width;
+ const b=(e.clientY-r.top)/r.height;
+ return [pair&&!stacked()?(a*2)%1:a,stacked()?(b*2)%1:b];
+}
+function splitTo(x){
+ splitAt=Math.round(clip(x,0,100));slider.value=splitAt;box.style.setProperty('--p',splitAt+'%');
+ $('bar').dataset.pos=splitAt+'%';
+ box.classList.toggle('noA',!pair&&splitAt<12);
+ box.classList.toggle('noB',!pair&&splitAt>88);
+}
+slider.oninput=()=>{if(!drag)splitTo(+slider.value)};
+box.addEventListener('pointerdown',e=>{
+ if(!e.isPrimary||e.button!==0||pair&&zoom===1)return;
+ e.preventDefault();
+ const r=box.getBoundingClientRect();
+ const line=!pair&&(zoom===1||Math.abs(e.clientX-r.left-splitAt*r.width/100)<24);
+ if(!line)clearSpot();
+ drag={line,id:e.pointerId,x:e.clientX,y:e.clientY,px:panX,py:panY,r};
+ box.setPointerCapture(e.pointerId);
+ box.classList.add(line?'dividing':'drag');
+ if(line){slider.focus({preventScroll:true});splitTo(100*(e.clientX-r.left)/r.width)}
+});
+box.onpointermove=e=>{
+ if(!drag||drag.id!==e.pointerId)return;
+ if(drag.line)splitTo(100*(e.clientX-drag.r.left)/drag.r.width);
+ else{panX=drag.px+(e.clientX-drag.x)*(pair&&!stacked()?2:1)/drag.r.width;panY=drag.py+(e.clientY-drag.y)*(stacked()?2:1)/drag.r.height;view()}
+};
+box.onlostpointercapture=box.onpointercancel=box.onpointerup=e=>{
+ if(drag?.id===e.pointerId){drag=null;box.classList.remove('drag','dividing')}
+};
+box.ondblclick=e=>{if(zoom>1)fit();else{splitTo(50);scale(2.5,...point(e))}};
+box.addEventListener('wheel',e=>{
+ if(!e.ctrlKey&&!e.metaKey)return;
+ e.preventDefault();scale(zoom+(e.deltaY<0?.25:-.25),...point(e));
+},{passive:false});
+$('split').onclick=()=>{pair=false;view()};$('side').onclick=()=>{pair=true;view()};
+$('mark').onclick=()=>{clearSpot();marks=!marks;view()};
+$('zoom').onclick=fit;$('plus').onclick=()=>scale(zoom+.5);$('minus').onclick=()=>scale(zoom-.5);
+function full(state){
+ if(state===viewer.classList.contains('full'))return;
+ viewer.classList.toggle('full',state);
+ for(const el of document.querySelectorAll('header,footer,aside,#compare>.intro,.caption'))el.inert=state;
+ $('expand').title=(state?'退出全屏':'全屏对照')+' (F)';
+ $('expand').setAttribute('aria-label',$('expand').title);
+ $('expand').innerHTML=icon(state?'shrink':'expand');
+ view();$('expand').focus({preventScroll:true});
+}
+$('expand').onclick=()=>full(!viewer.classList.contains('full'));
+new ResizeObserver(view).observe($('stage'));
+
+function popup(title,content,big=false){
+ $('dialogTitle').textContent=title;dialog.classList.toggle('enlarged',big);
+ $('content').innerHTML=content;dialog.showModal();dialog.scrollTop=0;
+}
+$('close').onclick=()=>dialog.close();
+dialog.onclick=e=>{if(e.target===dialog){
+ const r=dialog.getBoundingClientRect();
+ if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)dialog.close()
+}};
+$('choose').onclick=()=>{
+ let html='';
+ for(const [label,start,end] of [['风格与方法',0,5],['纹理干预与回贴',5,11],['天空与水面分区',11,16]]){
+   let list='';
+   for(let i=start;i<end;i++)if(valid(i))
+     list+=`<button data-idx="${i}" aria-pressed="${selected()===i}">${sets[i][0]}<small>${sets[i][3]}</small></button>`;
+   if(list)html+=`<h3>${label}</h3><div class="list">${list}</div>`;
+ }
+ popup('对照预设 · '+photos[scene][0],html);
+ for(const btn of dialog.querySelectorAll('[data-idx]'))btn.onclick=()=>{dialog.close();usePreset(+btn.dataset.idx)};
+};
+$('glossary').onclick=()=>popup('量化指标 · '+photos[scene][0],`
+ <h3>天空暗点率</h3><p>在固定天空框中，计算比周围高斯平滑亮度（σ = 4 像素）暗 20 级以上的像素占比。云层和笔触都可能被计入。</p>
+ <h3>主体细节 E</h3><p>比较输出与原片在主体框内的亮度梯度余弦相似度，平滑尺度为 1 像素。越接近 1，局部轮廓的梯度方向越一致。</p>
+ <h3>风格距离 D</h3><p>用 ResNet-18 前两组残差层的 Gram 矩阵计算平均余弦距离。数值越小，与这幅参考画的纹理越接近。仅在参考画相同时比较两组距离。</p>
+ <h3>生成用时</h3><p>RTX 4060 Laptop GPU 上的历史记录，不含读写文件。CycleGAN 取预热后 10 次的中位数，NST 记录一次 180 步优化。</p>
+ <h3>当前取样位置</h3><p>天空框 (${photos[scene][2].join(', ')})，主体框 (${photos[scene][3].join(', ')})。坐标依次为左、上、右、下，不含右和下边界。${scene==='dusk'?'两个框有 18 列重叠，此处保留原框。':''}点击表中的放大镜定位取样区，再按一次返回。画面下方的测量框按钮可同时标出两处。</p>
+ <h3>数据来源</h3><p>数值来自归档记录，空缺表示未测量或不适用。${compact?'部分图像使用 WebP 预览，测量以无损结果为准。':''}</p>
+ <p>${[['主图','metrics'],['计时','timings'],['跨场景','transfer'],['归一化','norm_control'],['局部回贴','blend/blend'],['分区','regions/contours'],['边界','regions/boundary']].map(([name,f])=>'<a href="results/'+f+'.csv" download>'+name+' CSV</a>').join('　')}</p>`);
+$('keys').onclick=()=>popup('操作指南与快捷键',`<p>在滑动模式下拖动分界线，或直接点选位置。双击局部放大，再次双击还原。放大后可拖动两张图同步平移，拖动分界线仍能调整比例。</p>`+
+ [['调整分界线','←  →'],['切换滑动与并排','V'],['互换左右图层','S'],['放大或缩小','+  /  −'],['还原视图','0'],['显示测量区域','M'],['全屏对照','F'],['切换图谱','←  →'],['关闭弹窗或退出全屏','Esc'],['打开操作指南','?']].map(([k,v])=>`<div class="shortcut">${k}<kbd>${v}</kbd></div>`).join(''));
+const topics=[
+ ['Gram 置换','anatomy/permutation','游船 · VGG19 特征','在特征图中交换上下半区，空间位置发生改变，通道间的内积却基本不变。只靠全局 Gram 矩阵，很难指定一笔浪纹应该落在哪儿。','anatomy/permutation',12],
+ ['梯度分解','gradients/gradients','游船与东方明珠 · 四组标准 NST','左图是四组梯度范数的中位数，纵轴为对数刻度。右图比较内容与风格的梯度方向。横轴按记录点等距排列，第 0 步内容梯度为零，因此不计算方向余弦。','gradients/gradients',4],
+ ['分段归一化','anatomy/groups','游船与东方明珠 · 远端区域','横轴标明重算统计量的网络部分。塔景只固定残差段时，远端平均差值甚至超过全部重算。三个阶段的影响无法简单相加。','anatomy/groups',8],
+ ['羽化边界','blend/blend','游船 · 局部回贴','上排是相对直接生成图的差值，黑色表示像素不变。下排是生成结果。羽化越宽，接缝处的突变越小，也越可能留下原来的暗痕。','blend/blend',10],
+ ['分区取样','regions/boxes','游船、东方明珠与《神奈川冲浪里》','青框选天空，橙框选江面或浪纹。目标区域在两幅照片中保持一致，照片上的取样框则根据主体位置设置。','regions/evaluation',11],
+ ['轮廓和矩形','regions/contours','游船与东方明珠 · 天空和江面','青色是天空，橙色是水面。游船照中，沿轮廓分区将远端暗点率从 32.75% 降至 2.58%，原天空框内的暗点率却从 0.38% 升至 1.69%。','regions/contours',13],
+ ['目标对调','regions/crops','游船 · 局部裁片','上排看天空，下排看江面。最后两列使用相同的权重，只交换局部纹理目标。对调后，弯曲浪纹重新进入了天空。','regions/evaluation',12],
+ ['边界对照','regions/boundary','游船与东方明珠 · 固定原矩形的右边界','四组均按面积缩放掩膜。数字为原边界左右各 16 列的暗点率绝对差，单位为百分点。固定形状看柔化的作用，再固定柔化程度看分区形状的影响。','regions/boundary',15],
+ ['楼顶亮边','regions/roof','游船与东方明珠 · AURORA 招牌上方','上排为游船照，下排为塔景。橙框靠近屋顶，青框在上方，两框各高 20 像素。柔化后，近处与远处的亮度差相对原片分别变化了 −5.23 和 +7.80 级。','regions/roof',15]
+];
+function showTopic(n,scroll=true){
+ topic=(n+topics.length)%topics.length;
+ const [title,key,sample,desc,csv]=topics[topic];
+ $('plotTitle').textContent=title;$('sample').textContent='取样范围　'+sample;
+ $('plot').src=compact?'previews/'+key+'.webp':'results/'+key+'.png';
+ $('plot').alt=title+' · '+sample;$('how').textContent=desc;
+ $('index').textContent=two(topic+1)+' / 09';$('csv').href='results/'+csv+'.csv';
+ Array.from($('topics').children).forEach((b,i)=>press(b,i===topic));
+ if(scroll&&$('topics').scrollWidth>$('topics').clientWidth)$('topics').children[topic].scrollIntoView({block:'nearest',inline:'center'});
+}
+topics.forEach(([name],i)=>{
+ const b=document.createElement('button');b.innerHTML=`<small>${two(i+1)}</small>${name}`;
+ b.onclick=()=>showTopic(i);$('topics').append(b);
+});
+$('prev').onclick=()=>showTopic(topic-1);
+$('next').onclick=()=>showTopic(topic+1);
+$('plotZoom').onclick=$('inspect').onclick=()=>{
+ popup(topics[topic][0]+' · 点击图表切换缩放',`<img id="largePlot" alt="${$('plot').alt}" src="${$('plot').getAttribute('src')}">`,true);
+ $('largePlot').onclick=e=>e.target.classList.toggle('natural');
+};
+function goPair(k,i){
+ chooseScene(k,true);usePreset(i);location.hash='compare';
+}
+$('relate').onclick=()=>goPair([0,3,6].includes(topic)?'city':(['city','alt'].includes(scene)?scene:'city'),topics[topic][5]);
+$('tryPair').onclick=()=>goPair('city',2);
+let page='';
+function route(){
+ page=['#atlas','#about'].includes(location.hash)?location.hash.slice(1):'compare';
+ if(dialog.open)dialog.close();
+ full(false);
+ document.querySelectorAll('.page').forEach(p=>p.hidden=p.id!==page);
+ for(const a of $('pages').children){
+   if(a.hash==='#'+page)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current');
+ }
+ $('foot').textContent=page==='compare'?'原图摄影　'+photos[scene][1]:'周飞扬　·　影像风格迁移';
+ if(page==='atlas')showTopic(topic,false);
+ window.scrollTo(0,0);
+}
+window.onhashchange=route;
+for(const a of document.querySelectorAll('header a'))a.onclick=e=>{
+ if(e.ctrlKey||e.metaKey)return;
+ e.preventDefault();history.pushState(null,'',a.hash);route();
+};
+document.addEventListener('keydown',e=>{
+ if(dialog.open||e.ctrlKey||e.altKey||e.metaKey||e.target.tagName==='SELECT')return;
+ const k=e.key.toLowerCase();
+ if(k==='?'){$('keys').click();return}
+ if(k==='escape'){full(false);return}
+ if(['arrowleft','arrowright'].includes(k)){
+   const d=k==='arrowleft'?-1:1;
+   if(page==='atlas')showTopic(topic+d);
+   else if(page==='compare'&&!pair)splitTo(splitAt+d*(e.shiftKey?10:1));else return;
+   e.preventDefault();return;
+ }
+ if(page!=='compare')return;
+ const action={f:'expand',m:'mark',s:'swap',v:pair?'split':'side','0':'zoom','+':'plus','=':'plus','-':'minus'}[k];
+ if(action){e.preventDefault();$(action).click()}
+});
+chooseScene('city',true);route();
+</script>
+</body>
+</html>
